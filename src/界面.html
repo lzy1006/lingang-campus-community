@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#103540"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none';">
+<title>上海海事大学 · 临港校区三维漫游 · 社区离线版 6.7.1</title>
+<style>
+*{box-sizing:border-box}body{--navy:#102e3a;--aqua:#b5edd7;--glass:#0c2632e8;background:#a3c4d0;font:14px "Microsoft YaHei UI","PingFang SC",sans-serif;color:white;margin:0;overflow:hidden;user-select:none}
+#world,#shade,#tags{position:absolute;inset:0;width:100%;height:100%}#world{display:block;cursor:grab;touch-action:none;outline:0}#world:active{cursor:grabbing}
+#shade{background:linear-gradient(180deg,#0b242d55,transparent 19%,transparent 78%,#071e2a66);pointer-events:none}
+#brand{position:absolute;top:26px;left:30px;display:flex;align-items:center;gap:14px;filter:drop-shadow(0 2px 5px #0b2b3b80);pointer-events:none}
+#brand>svg{width:48px;height:48px}h1{letter-spacing:2px;font-weight:650;font-size:22px;margin:0;line-height:1.5}
+#brand small{font:600 9px/16px Arial;letter-spacing:1.56px;display:block}#brand b{margin-left:9px;border-left:1px solid #ffffffb3;padding-left:11px;font-size:15px;font-weight:450}
+button{font:inherit;cursor:pointer;border:0;background:transparent;color:inherit;padding:0;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,color .15s;white-space:nowrap}
+button:hover{background:#ffffff27}button:focus-visible{outline:2px solid #ffc993;outline-offset:2px}
+svg{display:block;width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.glass{background:var(--glass);border:1px solid #ffffff3d;box-shadow:0 5px 20px #081e3038;backdrop-filter:blur(14px)}
+#tools{position:absolute;top:26px;right:29px;display:flex;gap:9px}
+#tools button,#zoom button,#compass{height:42px;border-radius:24px;min-width:42px}
+#tools button:first-child{padding:0 15px;font-size:13px}#tools button:hover,#compass:hover{background:#214554}
+#tools [aria-pressed=true]{background:var(--aqua);color:var(--navy)}
+#zoom{position:absolute;right:29px;bottom:110px;display:grid;gap:10px}
+#zoom>div{border-radius:25px;padding:3px 0}
+#zoom>div>button{width:44px;border-radius:0;height:40px}#zoom>div>button:first-child{border-radius:22px 22px 0 0}#zoom>div>button:last-child{border-radius:0 0 22px 22px}
+#zoom hr{border:0;border-top:1px solid #ffffff38;margin:0 10px}
+#compass{width:46px;height:46px;display:flex;flex-direction:column;gap:0;font:bold 10px Arial}#compass svg{height:25px;width:25px;stroke:none}
+#nav{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);padding:6px;display:flex;align-items:center;border-radius:34px;gap:2px;max-width:calc(100% - 24px);overflow:auto;scrollbar-width:none}
+#nav button{padding:0 17px;height:42px;border-radius:23px;font-size:14px;letter-spacing:.32px}
+#nav button.active{background:var(--aqua);color:#103c42;font-weight:bold}
+#nav button svg{width:18px;height:18px}
+#tip{position:absolute;bottom:98px;left:50%;transform:translateX(-50%);padding:9px 16px;background:#0c2433ba;letter-spacing:.7px;font-size:12px;white-space:nowrap;border-radius:28px;transition:opacity .45s;pointer-events:none}
+#tags{pointer-events:none}#tags button{position:absolute;pointer-events:auto;background:#102e3ae0;color:white;padding:7px 12px;border-radius:7px;font-size:13px;box-shadow:0 2px 9px #1c313855;transform:translate(-50%,-100%);border:1px solid #ffffff80}
+#tags button:before{content:"";width:6px;height:6px;border-radius:50%;background:#a0f2d4}
+#tags button:after{content:"";width:1px;height:19px;background:white;position:absolute;bottom:-19px;left:50%}
+#tags button:hover{background:#155763}
+#info{position:absolute;bottom:35px;left:29px;border-radius:18px;padding:8px 13px;font-size:12px;background:#0a2632b8}
+#info svg{width:16px;height:16px}
+dialog{color:var(--navy);background:#fafbf7;width:min(432px,90vw);padding:26px 29px;border:none;box-shadow:0 24px 90px #061a2977;border-radius:22px;user-select:text}
+dialog::backdrop{background:#082a3969}dialog h2{font-size:19px;margin:0 0 12px}dialog p{font-size:14px;line-height:1.85;margin:10px 0;color:#37525b}
+dialog button{color:var(--navy);background:#c7eeda;padding:10px 0;width:100%;border-radius:24px;margin-top:18px}dialog button:hover{background:#adedcf}
+#splash{position:absolute;inset:0;display:grid;place-content:center;background:#103340;color:#ebf8f5;font-size:19px;letter-spacing:2px;padding:8%;text-align:center;line-height:1.8}#splash small{font-size:12px;color:#b5decd}
+[hidden],body.clean> :is(#brand,#tools,#zoom,#nav,#info,#tip,#tags,#shade){display:none!important}
+#back{display:none;position:absolute;right:18px;bottom:18px;padding:12px;border-radius:50%;opacity:0}body.clean #back{display:flex}body.clean:not(.idle) #back{opacity:.72}
+@media(max-width:1070px){#nav button{padding:0 12px;font-size:13px}#info{bottom:105px;left:20px}}
+@media(max-width:820px){#brand{top:18px;left:16px;gap:7px}#brand>svg{width:34px;height:36px}h1{font-size:17px;}#brand b{font-size:13px}#brand small{font-size:7px;letter-spacing:.94px}#tools{top:14px;right:14px;gap:5px}#tools button{min-width:37px;height:37px}#nav{bottom:16px}#nav button{padding:0 11px;height:36px}#nav svg{display:none}#zoom{right:14px;bottom:84px}#tip{bottom:81px}#info{bottom:82px;left:14px}#info span{display:none}}
+@media(max-width:610px){#tools{top:69px}#tools button:first-child{padding:0 10px}#nav{flex-wrap:wrap;justify-content:center;border-radius:20px;width:360px;padding:4px}#nav button{height:32px;padding:0 11px}#zoom,#info{bottom:110px}#tip{bottom:116px;font-size:11px;padding:6px 10px}#zoom>div>button{width:38px;height:34px}#compass{width:42px;height:42px}#zoom{gap:6px}}
+@media(max-height:500px){#tools{top:12px}#zoom{bottom:68px;gap:4px}#tip{display:none}#nav{bottom:8px}#zoom>div>button{height:32px}#info{bottom:72px}}
+#credits{position:absolute;bottom:6px;left:16px;font-size:10px;text-shadow:0 1px 3px #041e28;background:#0b2532a8;padding:2px 6px;border-radius:4px;pointer-events:none}
+body.clean #credits{display:none}
+@media(max-width:980px){#credits{bottom:101px;left:12px;font-size:9px}}
+@media(max-width:650px){#credits{bottom:107px;left:12px}#info{bottom:128px!important}}
+#mode{position:absolute;left:50%;transform:translateX(-50%);top:24px;padding:4px;display:flex;border-radius:26px}
+#mode button{height:35px;padding:0 17px;border-radius:22px;font-size:14px}
+#mode [aria-pressed=true]{background:var(--aqua);color:var(--navy);font-weight:700}
+#mode svg{width:17px;height:17px}
+#brand i{font-style:normal;font-weight:500;font-size:11px;background:#153f4cbd;color:#c4f6e7;letter-spacing:1px;padding:3px 6px;border-radius:5px;vertical-align:middle;margin-left:8px}
+body.clean #mode{display:none}body.spin #world{cursor:alias}body.spin #world:active{cursor:grabbing}
+#nav button{padding:0 12px;font-size:13px;gap:6px}
+#nav button:not(:nth-child(1)):not(:nth-child(10)) svg{display:none}
+#nav button:nth-child(8),#nav button:nth-child(9),#nav button:nth-child(10){color:#b9f0df}
+#nav button.active{color:#103c42}
+#info{bottom:100px;left:25px}
+@media(max-width:1190px){#nav button{padding:0 8px;font-size:12px}}
+@media(min-width:981px) and (max-width:1140px){#brand{left:17px;gap:7px}#brand h1{font-size:18px}#brand b{font-size:13px}#brand i{font-size:10px;margin-left:5px}#mode button{padding:0 13px}#tools{right:17px}}
+@media(max-width:980px){#mode{top:82px}#nav{display:grid;grid-template-columns:repeat(6,1fr);border-radius:21px;bottom:16px}#nav button{height:31px}#nav button svg{display:none}#zoom,#info{bottom:109px}#tip{bottom:116px}#info span{display:none}}
+@media(max-width:650px){#mode{top:65px;left:14px;transform:none;padding:3px}#mode button{font-size:13px;padding:0 12px;height:32px}#mode button svg{display:none}#tools{top:65px}#nav{width:410px;grid-template-columns:repeat(4,1fr);bottom:9px}#nav button{padding:0 4px;letter-spacing:0;height:28px}#info{left:12px}#tip{font-size:10px;bottom:113px}#zoom{bottom:117px}}
+@media(max-width:375px){#tools button{min-width:32px}#tools button:first-child{padding:0 8px}#mode button{padding:0 8px}}
+@media(max-height:500px){#mode{top:56px;left:16px;transform:none}#mode button{height:26px}#zoom{bottom:89px}#nav{bottom:5px}}
+
+#launch{position:absolute;top:94px;left:30px;display:flex;gap:8px}
+#launch button{height:39px;padding:0 15px;border-radius:23px;font-size:13px;font-weight:550}
+#launch button:first-child{background:#d1f4e6;color:#123d44}
+#launch button:last-child[aria-pressed=true]{color:#ffe0a3}
+#launch svg,#current svg,#tags svg,#drawer svg{width:17px;height:17px;flex:none}
+body.clean :is(#launch,#current){display:none}
+body.night{--glass:#0c2038ed;--aqua:#bfe7fc}
+#current{position:absolute;left:30px;top:148px;border-radius:14px;padding:11px 14px;display:flex;align-items:center;gap:10px;background:var(--glass);box-shadow:0 3px 16px #0a21313d;font-size:14px}
+#current>svg{color:#aef3d9;width:24px;height:24px}
+#current small{display:block;font-size:11px;color:#cfe3eb;margin-top:4px}
+#current button{padding:5px;border-radius:20px}
+#drawer{width:min(650px,94vw);max-height:87vh;scrollbar-width:thin;background:#f6faf8;padding:0 21px 17px}
+#drawer header{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;background:#f6faf8;padding:17px 0 12px}
+#drawer h2{margin:0}#drawer h3{font-size:12px;color:#487067;margin:11px 0 3px;grid-column:1/-1;letter-spacing:1.2px}
+#drawer p{font-size:12px;margin:9px 1px 1px;line-height:1.65}
+#drawer button{font-size:13px;text-align:left;border-radius:10px;margin:0;background:white;box-shadow:inset 0 0 0 1px #dceae5;justify-content:flex-start;padding:10px 9px;min-height:37px;white-space:normal}
+#drawer button:hover{background:#caeee4}#drawer button svg{color:#177268}
+#drawer #closeGuide{width:auto;border-radius:50%;background:#e1eee8}
+#guideSearch{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #dceae5;border-radius:12px;margin:0 0 9px;padding:0 11px}#guideSearch:focus-within{outline:2px solid #429787}
+#findSpot{border:0;font:inherit;font-size:14px;background:none;color:var(--navy);height:40px;min-width:0;flex:1;outline:0;user-select:text}
+#resultCount{color:#34635a;font-size:12px}#current{max-width:calc(100vw - 24px)}
+#current button.toWalk{color:#123536;background:#b5edd7;font-size:12px;padding:6px 9px;white-space:nowrap}
+#ways{margin-top:8px;color:inherit;font-size:14px;background:rgba(77,154,153,.1);padding:9px 12px;border-radius:10px}#ways summary{cursor:pointer;font-weight:600}#roadlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(126px,1fr));gap:5px;padding-top:9px}#tags .streetPin{background:#13655aee;color:#fffefa;padding:5px 10px;border-radius:4px;font-size:12px}#indexlist{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+@media(max-width:980px){#launch{top:83px;left:15px}#launch button{padding:0 11px;height:36px}#current{left:16px;top:136px}}
+@media(max-width:690px){#indexlist{grid-template-columns:repeat(2,1fr)}#drawer{padding:0 12px 14px}#drawer button{font-size:12px;padding:8px 5px}}
+@media(max-width:650px){#launch{top:111px}#launch button{height:31px;font-size:12px}#current{top:auto;left:12px;bottom:166px;font-size:12px;padding:7px 8px}#current small{font-size:10px}#current>svg{width:17px}}
+@media(max-height:500px){#launch{top:55px;left:213px}#current{left:15px;top:98px;bottom:auto}#mode button{padding:0 9px}}
+@media(max-height:500px) and (max-width:650px){#launch{top:102px;left:12px}#current{display:none}}
+#boards[aria-pressed=true]{color:#baf5df}
+#boards[aria-pressed=false]{color:#ced9df}
+#boards{gap:5px}#boards::after{content:'';width:6px;height:6px;background:currentColor;border-radius:50%}#boards[aria-pressed=false]::after{background:none;border:1px solid}
+@media(min-width:651px) and (max-width:820px){#mode{left:auto;right:15px;transform:none}}
+@media(min-width:821px) and (max-width:850px){#launch button{padding:0 8px}}
+@media(max-width:380px){#launch button{padding:0 8px}}
+#mapdir{position:absolute;display:none;inset:0;pointer-events:none;color:white;font-size:14px}
+body:not(.clean) #mapdir.show{display:block}
+#mapdir b{position:absolute;transform:translate(-50%,-50%);padding:7px 12px;border-radius:22px;background:#12343cde;box-shadow:0 1px 6px #11273555;white-space:nowrap}#mapdir b:first-child{background:#0f5046f2}#mapdir b:last-child{font-size:12px}
+@media(max-width:700px){#mapdir b{font-size:10px;padding:5px 6px}}
+#walk{position:absolute;right:30px;top:93px;padding:10px 16px;border-radius:30px;background:var(--glass);font-size:13px}
+#trailbar{position:absolute;left:50%;transform:translateX(-50%);bottom:24px;width:min(688px,95vw);display:flex;align-items:center;background:var(--glass);padding:10px 12px;gap:9px;border-radius:23px}
+#trailbar button,#trailbar select{color:white;border:0;outline:none;padding:8px 12px;background:#21444e;border-radius:18px;font-family:inherit;font-size:13px;cursor:pointer;flex-shrink:0}
+#trailbar select{width:147px}#trailbar input{flex:1;min-width:42px;accent-color:var(--aqua);cursor:pointer}
+#trailbar #play{color:#103b46;background:#c4f1e6}#metres{font-size:11px;white-space:nowrap}
+body.clean :is(#walk,#trailbar),.strolling :is(#mode,#zoom,#walk,#nav,#tip,#info,#tags){display:none!important}
+@media(max-width:980px){#walk{right:17px;top:135px;padding:8px 13px}}
+@media(max-width:650px){#walk{top:154px;left:14px;right:auto;font-size:12px}#trailbar{flex-wrap:wrap;gap:7px;justify-content:center}#trailbar input{order:6;flex-basis:92%}#trailbar button,#trailbar select{padding:7px;font-size:12px}#trailbar select{width:119px}#metres{display:none}}
+body:has(#current[data-inscription]:not([hidden])) #tip{visibility:hidden}
+@media(max-width:650px){#current[data-inscription]{left:58px;bottom:144px}#current[data-inscription] small{display:none}}
+@media(max-height:500px) and (min-width:651px){
+ #brand{top:10px;left:15px}#brand>svg{width:34px;height:36px}#brand small{display:none}
+ #mode{left:14px;top:55px;right:auto;transform:none}
+ #walk{right:16px;top:60px}
+ #current[data-inscription]{font-size:12px;padding:7px 8px;top:101px}
+ #current[data-inscription] small{display:none}
+}
+@media(max-height:500px) and (min-width:651px) and (max-width:980px){
+ #launch{left:201px;top:55px}#launch button{height:32px;font-size:12px}
+}
+</style></head>
+<body><canvas id="world" tabindex="0" aria-label="三维校园，拖动平移，切换旋转模式或按住右键旋转，滚轮缩放"></canvas><div id="shade"></div>
+<div id="brand"><svg viewBox="0 0 52 52" aria-hidden="true"><path d="M25 4C24 16 17 25 7 32L25 30Z" fill="white"/><path d="M29 10L44 30L29 29Z" fill="#b5edd7" stroke="#b5edd7"/><path d="M5 36Q14 32 24 36T47 36M9 42Q17 39 25 42T43 42" stroke-width="2.4"/></svg><div><h1>上海海事大学<b>临港校区</b><i>6.7.1</i></h1><small>SHANGHAI MARITIME UNIVERSITY</small></div></div>
+<div id="mode" class="glass" role="group" aria-label="主键拖动模式"></div><div id="tags"></div><div id="tools"></div><div id="zoom"></div><nav id="nav" class="glass" aria-label="地标视角"></nav>
+<div id="credits" hidden>© OpenStreetMap contributors · ODbL</div><div id="mapdir" aria-hidden="true"><b>临街入口</b><b>大礼堂</b><b>供应链大楼</b><b>4 号门</b><b>公交枢纽</b><b>5 号门</b><b>↑ 北</b></div><div id="launch"></div><div id="current" hidden></div>
+<dialog id="drawer"><header><h2>院系与地标</h2><button id="closeGuide" aria-label="关闭导览"></button></header><div id="guideSearch"><input id="findSpot" type="search" aria-label="查找地点和道路" placeholder="查找学院、校门、道路或公交枢纽" autocomplete="off"><span id="resultCount" role="status"></span></div><details id="ways"><summary>校园道路与广场</summary><div id="roadlist"></div><p style="margin:9px 0 2px;line-height:1.6">查找环湖西路、环湖南路附近的建筑，可从商船学院定位。体育中心在吴淞大道另一侧，南面横街为船政大道。</p></details><div id="indexlist"></div>
+<p>按右上角的地标按钮可查看附近路名。打开“导览牌”可以查看教学楼编号和院系名称，按 N 看夜色。</p></dialog>
+<button class="glass" id="walk" title="进入路面漫游（W）">沿路漫游</button>
+<div id="trailbar" hidden><select id="route" aria-label="漫游路线"></select><button id="play">暂停</button><button id="pace" title="切换步行、轻骑与快速预览">步行</button><input id="distance" type="range" min="0" max="1000" aria-label="路线进度"><span id="metres"></span><button id="straight">朝前看</button><button id="exitWalk">退出</button></div>
+<div id="tip">按住左键拖动平移　·　右键旋转　·　滚轮缩放</div>
+<button id="info"></button><button class="glass" id="back" title="显示界面"></button>
+<dialog id="about"><h2>临港校区 · 三维漫游</h2>
+<p>左键或触控板按住拖动，按顶部按钮切换平移与旋转。右键临时切换，Shift 加左键平移。双指横滑平移，纵滑或滚轮缩放。触屏可单指拖动，双指平移、缩放。双击地面移近。</p>
+<p>点“沿路漫游”或按 W 进入路面视角，点步行按钮切换轻骑与快览。可拖动进度、暂停看景。拖画面看四周，滚轮或上下键沿路前后移动，Esc 退出。路线仅供观赏，图上米数为模型距离。</p>
+<p>G 打开院系导览，N 切换日夜。方向键平移，空格切换拖动模式。数字键 1 至 9 和 0 选前十个地标，R 复位，H 显示或隐藏界面。指南针指示近似真北，点击回正。画质可在自动、高清与流畅之间循环切换。</p>
+<p><b>海港大道 1550 号</b><br>从校训广场走入香樟树荫，在智慧湖畔等灯亮起。<br>校园三维漫游 · 社区离线版 · 非官方作品<br>© OpenStreetMap contributors · ODbL 1.0<br>openstreetmap.org/copyright</p>
+<button id="ok">返回校园</button></dialog>
+<div id="splash">临港校区<small>正在构建三维校园</small></div>
+<script>
+'use strict';
+window.onerror=(msg,src,line)=>{document.getElementById('splash').hidden=false;document.getElementById('splash').textContent=msg+'（'+line+'）'};
+</script><script>
+(()=>{
+/* 插入代码 */
+})();
+</script></body></html>
