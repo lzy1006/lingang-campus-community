@@ -1,3 +1,11 @@
+const compactDevice=innerWidth<800||(navigator.maxTouchPoints>0&&innerWidth<1100)
+async function checkpoint(stage,announce){
+ if(announce)document.querySelector('#preparing p').textContent=stage+' · 暂为静态预览'
+ if(announce||performance.now()-(checkpoint.last||0)>50){
+  await new Promise(done=>setTimeout(done,announce?12:0))
+  checkpoint.last=performance.now()
+ }
+}
 const el=id=>document.getElementById(id),kRad=pi/180;
 const icons={
  tree:'M11 3 5 12h3l-5 6h16l-5-6h3L11 3ZM11 18v4M19 8l3 6h-2M3 22h18',
@@ -22,7 +30,7 @@ const svg=i=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"
 function button(parent,icon,text,title,fn,cls=''){
  let b=document.createElement('button');b.title=title;b.setAttribute('aria-label',title);b.innerHTML=(icon?svg(icon):'')+text;b.className=cls;b.onclick=fn;parent.appendChild(b);return b
 }
-// 名称、图标、视点中心 X / 高 / Z、方位、俯角、轨道半径
+
 const places=[
  ['全校鸟瞰','map',630,0,303,-3,48,1810],
  ['中远图书馆','school',661,11,311,12.5,19,295],
@@ -37,12 +45,17 @@ const places=[
  ['海洋大学','school',708,0,-1028,-8,47,1120],
  ['新楼同框','tower',706,24,-248,-36,16,512]
 ];
-let quality=0,focus=1,view,anim=null,dirty=true,active=false,lastAct=0,rendered=0,ready=false,labels=false;
-const nav=places.map(([text,icon],i)=>button(el('nav'),icon,text,i<10?text+'（'+((i+1)%10)+'）':text,()=>go(i)));
+let quality=compactDevice?2:0,focus=0,view,anim=null,dirty=true,active=false,lastAct=0,rendered=0,ready=false,labels=false;
+const nav=places.map(([text,icon],i)=>button(el('nav'),icon,text,i<10?text+'（'+((i+1)%10)+'）':text,()=>{if(el('drawer').open)el('drawer').close();go(i)}));
 function preset(i){
  let [,,x,y,z,a,t,r]=places[i];
  const ar=innerWidth/innerHeight;
- r*=Math.max(1,(i===0?1.18:1.32)/ar);if(!i&&innerHeight<720)r*=1.09;if(!i&&innerWidth<=980)r*=1.09;
+ if(!i){
+  const portrait=clamp((1.08-ar)/.62,0,1)
+  return [630,0,239-44*portrait,-3*kRad,(48+10*portrait)*kRad,Math.min(4460,Math.max(1935,1755/ar))]
+ }
+
+r*=Math.max(1,(i===0?1.18:1.32)/ar);if(!i&&innerHeight<720)r*=1.09;if(!i&&innerWidth<=980)r*=1.09;
  if(i===9)r=3220*Math.max(1,1.26/ar);
  return [x,y,z,a*kRad,t*kRad,Math.min(r,4460)]
 }
@@ -50,13 +63,16 @@ function basis(v){
  let [x,y,z,a,t,r]=v;t=Math.max(t,Math.asin(clamp((1.7-y)/r,-1,1)));let back=[S(a)*C(t),S(t),C(a)*C(t)],right=[C(a),0,-S(a)],up=cross(back,right);
  let f=filmLens|| ([132,133,134,135].includes(chosen)?[2.315,2.438,2.761,1.831][chosen-132]*Math.min(1,innerWidth/(innerHeight*1.56)):[11,21,22].includes(chosen)?(chosen===11?.74:1.24)*Math.min(1,innerWidth/(innerHeight*1.16)):[128,129,130].includes(chosen)?(chosen===129?1.931:1.774)*Math.min(1,innerWidth/(innerHeight*1.16)):chosen===49?1.52*Math.min(1,innerWidth/(innerHeight*1.16)):chosen!==-1?2.355*Math.min(1,innerWidth/(innerHeight*1.16)):2.355);if(!filmLens){
   const newLens=({72:1.891,96:2.248,115:1.941,120:1.876,136:2.115,137:1.958,138:1.983,139:1.897,140:1.882,141:1.876,142:2.12,143:2.15,144:1.867,145:1.678,146:1.925,147:1.692,148:2.151,149:1.684,152:1.806,153:1.628,154:1.783})[chosen];
-  if(chosen===150||chosen===151){
+  const squareLens=({75:[2.006,1.43],84:[2.35,1.12],128:[2.242,1.187],146:[1.943,1.489],155:[1.212,1.482],156:[3.368,1.364],157:[2.804,1.342],158:[2.32,1.296],159:[2.063,1.08],160:[2.391,1.087]})[chosen];
+  if(squareLens)f=squareLens[0]*Math.min(1,innerWidth/(innerHeight*squareLens[1]));
+  else if(chosen===150||chosen===151){
    const narrow=innerWidth<=650;
    f=narrow?(chosen===150?1.56:1.865)*clamp((innerHeight-335)/429,.705,1):(chosen===150?2.212:2.332)*clamp((innerHeight-49)/583,.738,1);
   }
   else if(newLens)f=newLens*Math.min(1,innerWidth/(innerHeight*1.59));
   else if(stroll&&stroll.id>=17)f=1.845*Math.min(1,innerWidth/(innerHeight*.999))
  }
+ if(!filmLens&&anim?.stepEye)f=anim.stepLens*Math.pow(f/anim.stepLens,anim.stepMix);
  let proj=[f*innerHeight/innerWidth,f];
  const eye=plus([x,y,z],mul(back,r));
  if(!filmLens&&isTerrain(eye[0],eye[2]))eye[1]=Math.max(eye[1],1.7+relief(eye[0],eye[2]));
@@ -67,13 +83,14 @@ function mark(i){
  chosen=-1;el('current').hidden=true;focus=i;nav.forEach((b,j)=>{b.classList.toggle('active',i===j);b.setAttribute('aria-pressed',String(i===j))})
 }
 function wake(){dirty=true;lastAct=performance.now();el('tip').style.opacity=0}
-function to(v,duration=1030){
+function to(v,duration=640){
+ duration=Math.min(duration,650);
  endWalk();
  let a=view.slice();a[3]+=Math.round((v[3]-a[3])/TAU)*TAU;
  anim={a,b:v,start:performance.now(),duration:matchMedia('(prefers-reduced-motion: reduce)').matches?1:duration};wake()
 }
 function go(i){releaseInputs();mark(i);to(preset(i))}
-// 观察点在馆内时，防止轨道缩短到穿进馆舍。其余区域仍可自由平移。
+
 function nearest(v){
  const [x,y,z,a,t]=v;
  if(x<582||x>730||z<268||z>369||y>41)return 14;
@@ -87,7 +104,7 @@ function resize(){
  screen.width=Math.round(innerWidth*d);screen.height=Math.round(innerHeight*d);dirty=true
 }
 let tools=el('tools'),zoom=el('zoom');
-let qbtn=button(tools,'filter','自动','切换画质',()=>{quality=(quality+1)%3;qbtn.innerHTML=svg('filter')+['自动','高清','流畅'][quality];resize();wake()},'glass');
+let qbtn=button(tools,'filter',compactDevice?'流畅':'自动','切换画质',()=>{quality=(quality+1)%3;qbtn.innerHTML=svg('filter')+['自动','高清','流畅'][quality];resize();wake()},'glass');
 let pin=button(tools,'pin','','地标标注',()=>{labels=!labels;pin.setAttribute('aria-pressed',String(labels));wake()},'glass');
 function clean(){document.body.classList.toggle('clean');wake();revive()}
 button(tools,'hide','','隐藏界面（H）',clean,'glass');
@@ -97,7 +114,7 @@ const north=button(zoom,null,'<span>N</span><svg viewBox="0 0 30 30"><path fill=
 let group=document.createElement('div');group.className='glass';zoom.appendChild(group);
 button(group,'plus','','放大',()=>magnify(.73));group.appendChild(document.createElement('hr'));
 button(group,'minus','','缩小',()=>magnify(1.37));group.appendChild(document.createElement('hr'));
-button(group,'reset','','复位（R）',()=>go(1));
+button(group,'reset','','复位（R）',()=>go(0));
 el('info').innerHTML=svg('help')+'<span>操作与精度</span>';el('info').title='操作与精度';el('info').onclick=()=>el('about').showModal();el('ok').onclick=()=>el('about').close();
 const pins=places.map(([text],i)=>button(el('tags'),null,text,text,()=>go(i)));
 const guidePins=initGuide();
@@ -132,11 +149,16 @@ function overlay(){
  guidePins({eye,right,back,up,proj},shown)
 }
 function frame(now){
+ if(points.size===2)flushOrbit();
  walkFrame(now);
  if(anim){
  let {a,b,start,duration}=anim,t=clamp((now-start)/duration,0,1),f=t*t*(3-2*t);
  view=a.map((x,j)=>x+(b[j]-x)*f);
- if(duration>600){let lift=S(t*pi)*Math.hypot(a[0]-b[0],a[2]-b[2]);view[5]+=lift*.46;view[4]+=Math.min(.22,lift*.0016)}
+ if(anim.stepEye){
+  const r=view[5],a=view[3],t=view[4],eye=anim.stepEye;
+  view[0]=eye[0]-S(a)*C(t)*r;view[1]=eye[1]-S(t)*r;view[2]=eye[2]-C(a)*C(t)*r;
+  anim.stepMix=f
+ }else if(duration>600){let lift=S(t*pi)*Math.hypot(a[0]-b[0],a[2]-b[2]);view[5]+=lift*.46;view[4]+=Math.min(.22,lift*.0016)}
  if(t>=1)anim=null;dirty=true
  }
  let moving=!!stroll?.play||!!anim||active||now-lastAct<100;
@@ -151,7 +173,7 @@ const points=new Map();let dragPan=true,mode='pan';
 const modes=['pan','orbit'].map((key,i)=>button(el('mode'),key,['平移','旋转'][i],i?'旋转模式':'平移模式',()=>setMode(key)));
 function releaseInputs(){
  for(let id of points.keys())if(screen.hasPointerCapture(id))screen.releasePointerCapture(id);
- points.clear();active=false
+ if(points.size===2)touchOrbit=null;points.clear();active=false
 }
 function setMode(m){
  if(ready)endWalk();
@@ -169,29 +191,144 @@ function pan(dx,dy){
  view[0]=clamp(view[0]-s*(dx*C(a)+v*S(a)),-820,2200);view[2]=clamp(view[2]-s*(-dx*S(a)+v*C(a)),-1590,1620)
 }
 function zoomBy(f){view[5]=clamp(view[5]*f,nearest(view),4650)}
-screen.oncontextmenu=e=>e.preventDefault();
-screen.onpointerdown=e=>{
- anim=null;if(stroll)pauseWalk();try{screen.setPointerCapture(e.pointerId)}catch{return}active=true;points.set(e.pointerId,[e.clientX,e.clientY]);dragPan=e.shiftKey||(e.button===0?mode==="pan":mode==="orbit");wake();schedule()
-};
-screen.onpointermove=e=>{
- if(!points.has(e.pointerId))return;
- let [x,y]=points.get(e.pointerId),dx=e.clientX-x,dy=e.clientY-y;
- if(stroll){
- stroll.angle+=dx*.005;stroll.tilt=clamp(stroll.tilt-dy*.0042,-.99,.64);moveFeet();points.set(e.pointerId,[e.clientX,e.clientY]);wake();schedule();return
+// 按钮和方向键移动观察范围。向左看时，原先的地物会向右移。
+// pan 使用画布被拖动的方向，手势继续直接跟随手指。
+const cameraSteps={left:[1,0],right:[-1,0],up:[0,1],down:[0,-1]}
+function stepCamera(direction,pixels){
+ const step=cameraSteps[direction]
+ if(!step||stroll)return
+ anim=null
+ pan(pixels*step[0],pixels*step[1])
+ wake()
+}
+// 单指拖动、捏合、扭转与滚轮缩放共用地面落点。
+function groundAt(x,y){
+ const {eye,right,up,back,proj}=basis(view)
+ const ray=plus(plus(mul(right,(2*x/innerWidth-1)/proj[0]),mul(up,(1-2*y/innerHeight)/proj[1])),mul(back,-1))
+ if(ray[1]>-.072||eye[1]<=view[1])return null
+ return plus(eye,mul(ray,(view[1]-eye[1])/ray[1]))
+}
+function holdGround(before,x,y,dx,dy){
+ const after=groundAt(x,y)
+ if(!after||!before){pan(dx,dy);return}
+ view[0]=clamp(view[0]+before[0]-after[0],-820,2200)
+ view[2]=clamp(view[2]+before[2]-after[2],-1590,1620)
+}
+// 用同一帧的两个触点计算镜头，避免先收到一根手指的事件时误判为缩放或旋转。
+let touchOrbit=null
+function pairSample(){
+ const [[ax,ay],[bx,by]]=points.values()
+ return {x:(ax+bx)/2,y:(ay+by)/2,u:bx-ax,v:by-ay,len:Math.hypot(bx-ax,by-ay)}
+}
+function orbitFloor(v){
+ // 与 basis 的相机最低高度一致，触底后反向滑动即可升起。
+ return Math.asin(clamp((1.7-v[1])/v[5],-1,1))
+}
+function beginOrbit(){
+ const start=pairSample()
+ const anchor=groundAt(start.x,start.y)
+ // 视线接近地平线时，几乎平行的射线会落到远处。近景改用画面中心。
+ const near=anchor&&Math.hypot(anchor[0]-view[0],anchor[2]-view[2])<view[5]*1.6
+ touchOrbit={
+  start,last:start,base:view.slice(),anchor:near?anchor:null,twist:0,
+  pitch:stroll?stroll.tilt:Math.max(view[4],orbitFloor(view)),travel:0,
+  gain:clamp(2/Math.min(innerWidth,innerHeight),.0034,.0072),
+  walk:stroll,heading:stroll?.angle,pending:false
  }
- if(points.size>=2){
- let [u,v]=[...points].find(([k])=>k!==e.pointerId)[1];
- zoomBy(Math.hypot(x-u,y-v)/Math.max(2,Math.hypot(e.clientX-u,e.clientY-v)));pan(dx/2,dy/2)
- }else if(dragPan||e.shiftKey)pan(dx,dy);
- else{view[3]-=dx*.005;view[4]=clamp(view[4]+dy*.0045,-.54,1.56)}
- view[5]=Math.max(view[5],nearest(view));points.set(e.pointerId,[e.clientX,e.clientY]);wake();schedule()
-};
-screen.onpointerup=screen.onpointercancel=screen.onlostpointercapture=e=>{points.delete(e.pointerId);active=points.size>0;wake();schedule()};
-screen.addEventListener('wheel',e=>{e.preventDefault();anim=null;
- if(stroll){walkStep(-e.deltaY*.034,e.deltaX*.002);return}
- if(!e.ctrlKey&&(Math.abs(e.deltaX)>Math.abs(e.deltaY)*.58||e.shiftKey)){
- let dx=e.deltaX||e.deltaY;pan(-dx*(e.deltaMode===1?24:1.32),0)
- }else zoomBy(Math.exp(clamp(e.deltaY*(e.ctrlKey?.009:e.deltaMode===1?.033:.0014),-.5,.5)));wake();schedule()},{passive:false});
+}
+// 消除小幅手抖，越过缓冲区后恢复完整的拖动、捏合和扭转比例。
+function orbitSignal(d,noise){
+ return d*clamp((Math.abs(d)-noise)/(2*noise),0,1)
+}
+function flushOrbit(){
+ const o=touchOrbit
+ if(!o?.pending||points.size!==2||o.walk!==stroll)return
+ o.pending=false
+ const cur=pairSample(),{start,last,base}=o
+ // 触点交叉时不追踪不可靠的方位角，重新分开后从当前位置衔接。
+ if(Math.min(cur.len,start.len)<16){beginOrbit();return}
+ o.twist+=Math.atan2(last.u*cur.v-last.v*cur.u,last.u*cur.u+last.v*cur.v)
+ o.last=cur
+ const dx=cur.x-start.x,dy=cur.y-start.y,du=(cur.u-start.u)/2,dv=(cur.v-start.v)/2
+ const both=Math.min(Math.hypot(dx+du,dy+dv),Math.hypot(dx-du,dy-dv))
+ const drift=clamp(Math.hypot(du,dv)*.16,4,16)
+ // 一指固定进行捏合时不抬高镜头。双指斜向拖动则同时绕两条轴转动。
+ const slide=clamp((both-2)/6,0,1)
+ const x=slide*orbitSignal(dx,Math.max(drift,Math.min(12,.08*Math.abs(dy))))
+ const y=slide*orbitSignal(dy,Math.max(drift,Math.min(12,.08*Math.abs(dx))))
+ const rise=(o.travel-y)*o.gain
+ o.travel=y
+ if(stroll){
+  // 路线上的视点固定在行人所在位置，只改变观察方向。
+  stroll.angle=o.heading+x*.005
+  stroll.tilt=o.pitch=clamp(o.pitch+rise,-.99,.64)
+  moveFeet()
+  return
+ }
+ // 长距离同向滑动常伴有少量指距、夹角变化。只在平行滑动时适度放宽容差。
+ const slack=clamp(Math.hypot(x,y)*.065,2.5,8)
+ const spin=orbitSignal(o.twist,Math.min(.085,slack/start.len))
+ const pinch=orbitSignal(cur.len-start.len,slack)
+ view=base.slice()
+ view[3]+=spin
+ // 少数近景预设本身就在普通缩放下限内，竖滑时应保留原有距离。
+ const limit=nearest(view)
+ view[5]=clamp(base[5]*start.len/(start.len+pinch),limit===14?Math.min(14,base[5]):limit,4650)
+ // 只对缩放和扭转使用落点补偿。双指平行移动始终围绕当前目标。
+ if(o.anchor&&(spin||pinch))holdGround(o.anchor,start.x,start.y,0,0)
+ view[3]-=x*o.gain*1.4
+ view[4]=o.pitch=clamp(o.pitch+rise,orbitFloor(view),Math.PI/2)
+ const bound=nearest(view)
+ if(bound>14)view[5]=Math.max(view[5],bound)
+}
+screen.oncontextmenu=ev=>ev.preventDefault()
+screen.onpointerdown=ev=>{
+ if(!ready||points.size>=2||ev.pointerType==='mouse'&&![0,2].includes(ev.button))return
+ anim=null
+ if(stroll)pauseWalk()
+ try{screen.setPointerCapture(ev.pointerId)}catch{return}
+ if(!points.size)dragPan=ev.pointerType!=='mouse'||ev.button!==2
+ active=true;points.set(ev.pointerId,[ev.clientX,ev.clientY])
+ if(points.size===2)beginOrbit()
+ screen.focus({preventScroll:true});wake();schedule()
+}
+screen.onpointermove=ev=>{
+ const prev=points.get(ev.pointerId)
+ if(!prev)return
+ const [x,y]=prev,nx=ev.clientX,ny=ev.clientY,dx=nx-x,dy=ny-y
+ points.set(ev.pointerId,[nx,ny])
+ if(points.size===2){
+  touchOrbit.pending=true
+ }else if(stroll){
+  stroll.angle+=dx*.005;stroll.tilt=clamp(stroll.tilt-dy*.0042,-.99,.64);moveFeet()
+ }else{
+  if(dragPan)holdGround(groundAt(x,y),nx,ny,dx,dy)
+  else{view[3]-=dx*.005;view[4]=clamp(view[4]+dy*.0045,-.32,1.53)}
+  const bound=nearest(view)
+  if(bound>14)view[5]=Math.max(view[5],bound)
+ }
+ wake();schedule()
+}
+screen.onpointerup=screen.onpointercancel=screen.onlostpointercapture=ev=>{
+ if(!points.has(ev.pointerId))return
+ if(ev.type==='pointerup')flushOrbit()
+ touchOrbit=null
+ points.delete(ev.pointerId);active=points.size>0;wake();schedule()
+}
+screen.addEventListener('wheel',ev=>{
+ if(!ready)return
+ ev.preventDefault();anim=null
+ if(stroll){walkStep(-ev.deltaY*.034,ev.deltaX*.002);return}
+ if(!ev.ctrlKey&&(Math.abs(ev.deltaX)>Math.abs(ev.deltaY)*.58||ev.shiftKey)){
+  pan(-(ev.deltaX||ev.deltaY)*(ev.deltaMode===1?24:1.32),0)
+ }else{
+  const ref=groundAt(ev.clientX,ev.clientY)
+  zoomBy(Math.exp(clamp(ev.deltaY*(ev.ctrlKey?.009:ev.deltaMode===1?.033:.0014),-.5,.5)))
+  holdGround(ref,ev.clientX,ev.clientY,0,0)
+ }
+ wake();schedule()
+},{passive:false})
+
 screen.ondblclick=e=>{
  let {eye,right,up,back,proj}=basis(view),ray=plus(plus(mul(right,(2*e.clientX/innerWidth-1)/proj[0]),mul(up,(1-2*e.clientY/innerHeight)/proj[1])),mul(back,-1));
  if(ray[1]>=-.006)return;let p=plus(eye,mul(ray,-eye[1]/ray[1]));
@@ -202,6 +339,7 @@ let idleTimer;
 function revive(){document.body.classList.remove('idle');clearTimeout(idleTimer);idleTimer=setTimeout(()=>document.body.classList.add('idle'),1450)}
 window.addEventListener('pointermove',()=>{if(document.body.classList.contains('clean'))revive()});
 window.onkeydown=e=>{
+ if(document.querySelector('.visitSheet[open]')||document.body.classList.contains('album-open'))return;
  if(!ready||el('drawer').open||el('about').open)return;
  const k=e.key.toLowerCase();
  if(k==='w'&&!e.repeat){trackBtn.click();return}
@@ -212,16 +350,16 @@ window.onkeydown=e=>{
  if(k.startsWith('arrow')){e.preventDefault();walkStep(({arrowup:3,arrowdown:-3})[k]||0,({arrowleft:.11,arrowright:-.11})[k]||0);return}
  }
  if(/^[0-9]$/.test(k))go(k==='0'?9:+k-1);
- if(k===' '){e.preventDefault();if(!e.repeat)setMode(mode==='pan'?'orbit':'pan')}
- if(k==='r')go(1);if(k==='h'||k==='escape'&&document.body.classList.contains('clean'))clean();
+ if(k===' '&&e.target===screen)e.preventDefault()
+ if(k==='r')go(0);if(k==='h'||k==='escape'&&document.body.classList.contains('clean'))clean();
  if(k==='+'||k==='=')magnify(.8);if(k==='-')magnify(1.25);
- if(k.startsWith('arrow')){e.preventDefault();anim=null;pan(({arrowleft:30,arrowright:-30})[k]||0,({arrowup:30,arrowdown:-30})[k]||0);wake()}
+ if(k.startsWith('arrow')){e.preventDefault();stepCamera(k.slice(5),30)}
  schedule()
 };
-document.addEventListener('click',schedule);window.onresize=()=>{resize();schedule()};
-screen.addEventListener('webglcontextlost',e=>{e.preventDefault();el('splash').hidden=false;el('splash').textContent='图形设备暂停，恢复后将重新载入。'});
-screen.addEventListener('webglcontextrestored',()=>location.reload());
-if(navigator.maxTouchPoints>0&&innerWidth<820)el('tip').textContent='单指拖动　·　双指平移与缩放';
+document.addEventListener('click',schedule);window.onresize=()=>{resize();if(ready&&window.campusBridge?.atHome())window.campusBridge.overview();schedule()};
+screen.addEventListener('webglcontextlost',e=>{e.preventDefault();window.campusFailed(new Error('图形设备暂停'))});
+
+if(navigator.maxTouchPoints>0&&innerWidth<820)el('tip').textContent='单指平移　·　双指俯仰、旋转与缩放';
 let filmLens=0;
 if(location.hash==='#verify'){window.bridgeProbe=p=>bridgeLevel(p);window.landProbe=relief;}
 if(location.hash==='#film')window.take=([x,y,z,X,Y,Z,f,light,time],W,H)=>{
@@ -231,15 +369,32 @@ if(location.hash==='#film')window.take=([x,y,z,X,Y,Z,f,light,time],W,H)=>{
  draw(v);return screen
 };
 const started=performance.now();
-requestAnimationFrame(()=>requestAnimationFrame(()=>{
- // 各片区单独设置原有种子，局部添树不改变别处道路、配色和镜头。
- resize();grounds();seed=1730618948;campus();hill();seed=3439525588;library();seed=2609591682;gate();seed=1766149435;marine();
- seed=134969189;signs();surroundings();seed=2117581625;lanesAroundBuildings();seed=1951238651;roadscape();seed=3064373315;grove();
- seed=3477014019;edges();seed=3584716385;regionalTrees();seed=1721744491;lightRoads();portalDetail();marketSix();seed=4118815983;
- lanesSix();memoriesSix();gateStreets();wenZhi();gatePools();coastalGarden();seed=393687;rideDistrict();seed=4118815983;
- prepare();view=preset(1);mark(1);ready=true;lastAct=-1000;frame(performance.now());el('splash').hidden=true;
+requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+ try{
+
+ resize();grounds();await checkpoint("正在铺设校园道路",true);seed=1730618948;campus();await checkpoint("正在铺设校园道路",false);hill();await checkpoint("正在铺设校园道路",false);seed=3439525588;library();await checkpoint("正在铺设校园道路",false);seed=2609591682;gate();await checkpoint("正在搭建教学楼",true);seed=1766149435;marine();await checkpoint("正在搭建教学楼",false);
+ seed=134969189;signs();await checkpoint("正在搭建教学楼",false);surroundings();await checkpoint("正在搭建教学楼",false);seed=2117581625;lanesAroundBuildings();await checkpoint("正在绘制校园水岸",true);seed=1951238651;roadscape();await checkpoint("正在绘制校园水岸",false);seed=3064373315;grove();await checkpoint("正在绘制校园水岸",false);
+ seed=3477014019;edges();await checkpoint("正在绘制校园水岸",false);seed=3584716385;regionalTrees();await checkpoint("正在补充周边街景",true);seed=1721744491;lightRoads();await checkpoint("正在补充周边街景",false);portalDetail();await checkpoint("正在补充周边街景",false);marketSix();await checkpoint("正在补充周边街景",false);seed=4118815983;
+ lanesSix();await checkpoint("正在布置树木和路灯",true);memoriesSix();await checkpoint("正在布置树木和路灯",false);gateStreets();await checkpoint("正在布置树木和路灯",false);wenZhi();await checkpoint("正在布置树木和路灯",false);gatePools();await checkpoint("正在核对校门与公寓",true);coastalGarden();await checkpoint("正在核对校门与公寓",false);seed=393687;rideDistrict();await checkpoint("正在核对校门与公寓",false);seed=4118815983;
+ prepare();view=preset(0);mark(0);ready=true;lastAct=-1000;frame(performance.now());el('splash').hidden=true;
  const ms=Math.round(performance.now()-started);
  window.campusAudit=()=>({direction,hk,northAngle,actual5,control,survey,trails:trails.map(({title,d,length})=>({title,d,length})),rowH,rowV,boardTriangles:(boardEnd-boardStart)/3});
- window.campusStatus=()=>({version:6,revision:'6.7.1',submission:batches.last,multi:!!batches.api,stroll:stroll&&{...stroll},boards,shared:showShared(basis(view).eye),eye:basis(view).eye,night,chosen,heights,mode,active,view:view.slice(),focus,quality,ready,rendered,treeCount,triangles:count/3,buildMs:ms,moving:!!anim||pending,glError:gl.getError(),gpu:'WebGL2'});
- setTimeout(()=>el('tip').style.opacity=0,5400);
+ window.campusStatus=()=>({version:6,revision:'6.8.0',submission:batches.last,multi:!!batches.api,stroll:stroll&&{...stroll},boards,shared:showShared(basis(view).eye),eye:basis(view).eye,night,chosen,heights,mode,active,view:view.slice(),focus,quality,ready,rendered,treeCount,triangles:count/3,buildMs:ms,moving:!!anim||pending,glError:gl.getError(),gpu:'WebGL2'});
+ if(gl.isContextLost()||gl.getError()!==gl.NO_ERROR)throw Error('WebGL initialization failed');let overviewAtStart=view.slice()
+window.campusBridge={
+ atHome(){return !anim&&!stroll&&!chosenPlus()&&focus===0&&view.every((v,i)=>Math.abs(v-overviewAtStart[i])<.0001)},
+ overview(){releaseInputs();anim=null;mark(0);view=preset(0);overviewAtStart=view.slice();wake();schedule()},
+ reset(){overviewAtStart=preset(0);go(0);schedule()},
+ turn(delta){if(stroll){walkStep(0,delta);return}const v=view.slice();v[3]+=delta;to(v,190);schedule()},
+ move(direction){stepCamera(direction,86);schedule()},
+ zoom(f){if(stroll){walkStep(f<1?4:-4);return}magnify(f);schedule()},
+ pause(){releaseInputs();pauseWalk()},
+ go(i){go(i);schedule()},beginWalk,
+ setNight(value){if(night!==value)el('launch').lastElementChild.click()},
+ state:()=>({labels,boards,night,quality,active,stroll:!!stroll}),
+}
+function chosenPlus(){return chosen!==-1}
+
+window.campusReady();setTimeout(()=>el('tip').style.opacity=0,5400);
+ }catch(e){window.campusFailed(e)}
 }));

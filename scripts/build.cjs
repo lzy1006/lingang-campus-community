@@ -14,10 +14,16 @@ assert.equal(shell.split(marker).length, 2, '界面模板需保留一个代码�
 const code = modules.map(name => '\n// ==== ' + name + ' ====\n' + read(name + '.js')).join('\n');
 new Function(code);
 assert.doesNotMatch(code, /<\/script\b/i, '脚本含结束标签');
-const html = shell.replace(marker, () => code);
-assert.match(html, /connect-src 'none'/);
-assert.match(html, /© OpenStreetMap contributors/);
-assert.doesNotMatch(html, /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*\(|<script\b[^>]*\bsrc\s*=|data:(?:image|audio|video)\/[^,]*;base64|BEGIN [^\n]*PRIVATE KEY/i);
+const source = shell.replace(marker, () => code);
+assert.match(source, /connect-src 'none'/);
+assert.match(source, /© OpenStreetMap contributors/);
+assert.doesNotMatch(source, /\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*\(|<script\b[^>]*\bsrc\s*=|data:(?:image|audio|video)\/[^,]*;base64|BEGIN [^\n]*PRIVATE KEY/i);
+// 只嵌入仓库已有的模型预览，断网时单个 HTML 即可使用。
+const preview = fs.readFileSync(path.join(root, 'docs/campus.jpg'));
+const previewHash = require('node:crypto').createHash('sha256').update(preview).digest('hex');
+assert.equal(previewHash, 'c326b3ce733b6d5c467dd9d38c3ce1bdb2894349203d2368f188ee75d937f083', '请核对预览图来源及元数据');
+assert.equal(source.split('/* 校园预览 */').length, 2);
+const html = source.replace('/* 校园预览 */', () => 'url("data:image/jpeg;base64,' + preview.toString('base64') + '")');
 const output = path.join(root, 'index.html');
 const check = process.argv.includes('--check');
 if (check) {

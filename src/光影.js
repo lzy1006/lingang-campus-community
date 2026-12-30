@@ -50,6 +50,8 @@ void main(){
    N=normalize(vec3(d.x,part==5.?1.:.091,d.z+.07));mat=0;
  }
  if(mat==25){wp.z+=.096*sin(moment*3.1+pos.x*3.74);mat=0;}
+ // 北广场上行扶梯。每移动一级就与上一级重合，在两端只作水平移动。
+ if(mat==40){wp+=vec3(st.x,st.y,-st.x)*fract(moment*1.25);mat=0;}
  if(mat==5){
   if(norm.z<0.){gl_Position=vec4(3.,3.,3.,1.);return;}
   float h=norm.z,top=st.y<.25?1.:0.;
@@ -300,6 +302,36 @@ void main(){
    c+=vec3(.052,.043,.03)*noise(q*vec2(1.6,.37));
    c=mix(c,vec3(.69,.68,.62)*(.89+.11*strip(wp.y*11.,.17)),.59*step(.61,rand)*smoothstep(.13,.85,fract(wp.y/4.04)));
    reflectivity=.76;
+ }else if(mat==41){
+   // 北广沿街玻璃：用檐下亮带和弱反射，让门窗与普通宿舍的百叶窗区分开。
+   vec3 R=reflect(v,n);
+   float u=dot(wp.xz,vec2(n.z,-n.x)),t=fract((wp.y-.13)/4.53);
+   float row=1.-smoothstep(.004,.019,abs(t-.568));
+   float spots=step(.23,fract(u/2.31+.07))*step(.12,noise(vec2(floor(u/2.31),floor(wp.y/4.53))));
+   vec3 shade=albedo*(.51+.44*t)+.124*sky(R)+.058*(noise(vec2(u*.169,t*.52))-.52);
+   c=shade+vec3(.27,.251,.197)*row*spots+.048*smoothstep(.1,.24,R.y);
+   if(nightView)c=mix(vec3(.088,.137,.184),vec3(.91,.71,.47),spots*(.36+.25*t))+.32*row;
+   reflectivity=.72;
+ }else if(mat==42){
+   // 单车轮圈。着色器裁掉空心部分，轮胎侧方仍有实体厚度。
+   vec2 q=uv*2.-1.;float r=length(q);
+   if(r>1.)discard;
+   if(r<.82){
+    if(r>.108&&min(min(abs(q.x),abs(q.y)),abs(abs(q.x)-abs(q.y)))>.012)discard;
+    c=vec3(.42,.46,.46);
+   }else if(r>.894)c=vec3(.108,.131,.158);
+ }else if(mat==43){
+   float flutes=(wp.z-wp.x)*.7071/.145;
+   c*=.987+.068*strip(flutes,.12)-.063*strip(flutes+.27,.061);
+   reflectivity=.83;
+ }else if(mat==44){
+   // 细叶片在远处不足一个像素时混合为平均颜色，消除摩尔纹。
+   float y=uv.y*14.,foot=fwidth(y);
+   float line=1.-smoothstep(.088,.169,abs(fract(y)-.13));
+   if(foot<.175&&line>.76)discard;
+   float low=1.-smoothstep(.135,.59,foot);
+   c*=mix(.831,1.-.441*line,low);
+   reflectivity=.53;
  }else if(mat==19){
    c*=.65+.61*smoothstep(.15,.59,fract(wp.y*6.88))*(1.-smoothstep(.3,.93,fwidth(wp.y*6.88)));
  }else if(mat==20){
@@ -419,7 +451,7 @@ void main(){
   vec3 pool=texture(lightPools,mapUV).rgb;
   vec3 dim=c*(vec3(.22,.305,.47)+vec3(.083,.111,.137)*max(0.,dot(n,vec3(.38,.88,.28))));
   dim+=.79*pool*c*exp(-.125*max(0.,wp.y));
-  if(mat==20){dim=albedo*vec3(1.15,.98,.78);}else if((mat>=1&&mat<=4)||mat==18){
+  if(mat==41)dim=c;else if(mat==43)dim=c*vec3(.42,.391,.344);else if(mat==20){dim=albedo*vec3(1.15,.98,.78);}else if((mat>=1&&mat<=4)||mat==18){
    vec2 g=(mat==18?vec2((wp.x+wp.z)/3.7,(wp.y-.65)/4.04):mat==1?uv/vec2(1.6,3.8):uv);
    float bar=mat==1?.031:mat==3?.145:mat==4?.043:.093;
    float pane=(1.-max(strip(g.x,bar),strip(g.y,mat==1?.029:mat==3?.21:.16)));

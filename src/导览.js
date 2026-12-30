@@ -97,7 +97,7 @@ const guides=[
  ['中心西点房','map','沿海馨广场树阵，向南抵达',476.907403,2.379,-69.09375,85.671455,-3.840053,9.765363],
  ['西点房 · 招贴栏前','map','从树阵看向西南楼北面入口',476.7731,3.6000,-69.2705,140,-7.54,14.42],
  ['海馨广场 · 正北向上','map','左下西点房、上方两栋食堂、右下商店',510,1,-53,-northAngle*180/pi,90,201],
- ['海馨广场 · 沿街商铺','map','二层外廊和室外梯',503.6360,4.0500,-22.5944,139,-6.68,20.4],
+ ['海大联勤商店与奶茶店','map','联勤商店上方是服务中心，奶茶店上方是黑色电子屏',508.444365,4.9,-22.665119,130,-4.81,24.3],
  ['商船正门 · 中海石','anchor','一流人才 百年之基 · 文治大道一侧',456,3.4,541,180,-6.5,15],
  ['育锋轮船名钢板','ship','商船学院 · 退役轮船的记忆',473,1.69,621,12,-1,9.1],
  ['情结 · 水手结','anchor','智慧湖西岸 · 六座石墩',487,2.25,246,21,4,12.8],
@@ -106,7 +106,7 @@ const guides=[
  ['金色船锚','anchor','三号门 · 文治大道',1084,2.68,526.5,103,-4.55,13.36],
  ['校训广场','map','忠信笃敬 · 一号门内，船政大道旁',660,3.9,727,-12,4,22],
  ['千帆竞','ship','四号门 · 迎风而立的帆群',1047.58,3.027,-162.42,133.21,-3.57,20.689],
- ['海馨 · 顶棚扶梯','map','扶梯与楼梯通向二楼平台',517.7782,4.8000,-66.4350,-45,-8.76,20],
+ ['海馨 · 上行扶梯','map','北广场食堂，固定楼梯右侧为一部上行扶梯',518.4853,3.35,-67.1421,-45,-3.4,15],
  ['西食堂','map','一楼第三食堂 · 二楼第四食堂',500.9490,5.1000,-75.0617,-44,-9,14.94],
  ['东食堂','map','一楼第一食堂 · 二楼第二食堂',527.1120,5.1000,-48.8988,-45,-9,18.4],
  ['二楼食堂连廊','map','从扶梯平台望向第二食堂',532.7,6.87,-48.83,-129,-.64,16.4],
@@ -150,8 +150,8 @@ const guides=[
  ['上海海事大学纪念品中心','school','灯塔小楼 · 红瓦连廊',239.72,2.451,-72,177,-2.71,16.34],
  ['海事广场校名石','school','黑石金字 · 远望中远图书馆',660,4.05,477,0,-3.82,19.6],
  ['腾飞与我爱海大','school','图书馆前 · 环形水池',659,4.71,441,15,-6.31,27.1],
- ['海馨广场 · 店铺','school','连廊下的灯火和临街橱窗',505,3.681,-21,145.415,-6.526,16.153],
- ['海馨广场 · 扶梯','school','并列扶梯与二层餐厅',520,4.18,-69,-30.964,-4.63,29.255],
+ ['海馨广场 · 服务中心外梯','school','从商店前方看室外楼梯和二层连廊',511.074802,4.278,-20.246814,117.82,-4.67,19.196],
+ ['海馨广场 · 扶梯俯瞰','school','从斜上方看固定楼梯、上行扶梯和二层平台',518.6621,2.30,-67.1068,-33,22.75,14],
  ['新公寓路口','map','泽慧路、江顺路与航务大道',596.27,3.114,-364.16,23,-8.27,8.12],
  ['吴淞轮船艏','ship','舷名、锚穴与驾驶台',205,6.38,71,8.4,-7.95,28.41],
  ["海燕山 · 林间上坡", "tree", "循林荫路上山，越过山脊望智慧湖", 711, 6.74, -23.49, -85.670152, -5.762231, 35.278436],
@@ -168,7 +168,7 @@ const guides=[
  ["千帆竞 · 花坛路口","ship","从礼堂转向第四教学区",1047.58,3,-162.42,152.317211,-2.568862,28.915609],
  ["民生路 · 林间","tree","穿过树影和停车带，沿民生路去北广",696.110505,3.16,-110.134228,134.86714,-1.191411,69.015106],
  ["海馨广场 · 东廊","school","天井下穿过三跨柱廊",541.112698,9,-31.786797,35.217593,-13.885939,30.313786],
- ["北广 · 眼镜店与文印店","map","玻璃橱窗与街角西点房",484.544156,3.16,-61.485281,75.963757,-4.689672,17.551616],
+ ['北广 · 眼镜店与文印店','map','沿街从眼镜店经过文印店，前往中心西点房',485.442181,3.709,-60.120565,120,-4.6,19.8],
  ["海馨广场 · 西廊","map","从花架下向西走，前方是公寓区",428.208959,3.068,-126.77245,45,-1.612744,47.718902],
  ["树人路 · 公寓巷","tree","红色隔离墩旁转入生活区",462.609704,3.16,-3.714657,-140.74641,-3.224936,25.508378],
  ["生活区路口","school","从公共路口眺望两列公寓和林荫小道",454.85,6.5,2.15,135,13,32],
@@ -176,7 +176,13 @@ const guides=[
  ["灯塔题字","tower","南汇嘴灯塔 · 白边蓝字“中国海事”",199.24,14.47,-70.5,-25.2,-4,23.7],
  ["公寓中巷","school","21–26号楼分列两侧，四处弧形门厅面向中巷",419.702464,1,37.438957,-45.0,68.860175,144.740596],
  ["弧形值班室","school","树人路南侧，首层门厅连接两栋公寓",417.22759,3.48,7.811183,9.861288,41.221539,25.524595],
- ["球场旁公寓","school","38–49号楼，北望东区运动场",632.824448,5,-175.683027,-57.516221,53.47633,248.876616]
+ ["球场旁公寓","school","38–49号楼，北望东区运动场",632.824448,5,-175.683027,-57.516221,53.47633,248.876616],
+ ['食堂台阶 · 回望北广场','map','左侧是奶茶店和联勤商店，右侧是眼镜店和文印店',500.9059,2.717,-45.489819,143.0514,-1.0305,23.6863],
+ ['一站式学生社区服务中心','school','从食堂台阶向左看，服务中心位于联勤商店二层',509.027811,4.337,-20.797487,172.0215,-2.6596,44.0926],
+ ['食堂台阶 · 右侧商铺','map','从食堂台阶向右看，沿街可见眼镜店、文印店和中心西点房',488.622985,3.822,-56.518599,106.5844,-3.167,27.7118],
+ ['海馨第七餐厅','map','招贴栏右侧的转角，紧邻海大联勤商店',520.062129,4.041,-12.843406,166,-4.31,23.826],
+ ['海馨 · 采光顶与食堂正门','school','弧形采光顶下，宽石阶右侧为上行扶梯',516.49124,5.47,-65.261232,-45.8,-7.25,21.47],
+ ['北广场 · 转角商铺','map','理发店、转角的眼镜店和文印店',489.713106,4.246,-53.487904,87,-4.5,19.25]
 ];
 let chosen=-1;
 function initGuide(){
@@ -187,11 +193,12 @@ function initGuide(){
  bd.id='boards';bd.setAttribute('aria-pressed','false');
  function toggleBoards(){boards=!boards;bd.setAttribute('aria-pressed',String(boards));wake();schedule()}
  const moon=button(el('launch'),'night','夜景','日夜切换（N）',toggleNight,'glass');
- function openGuide(){pauseWalk();if(panel.open)panel.close();else{panel.showModal();panel.scrollTop=0;el('closeGuide').focus()}}
+ function openGuide(){pauseWalk();if(panel.open)panel.close();else{panel.showModal();panel.scrollTop=0;el('findSpot').focus({preventScroll:true})}}
  function toggleNight(){night=!night;document.body.classList.toggle('night',night);moon.innerHTML=svg(night?'day':'night')+(night?'日景':'夜景');moon.setAttribute('aria-pressed',night+'');wake();schedule()}
  el('closeGuide').innerHTML=svg('x');el('closeGuide').onclick=()=>panel.close();
  panel.onclick=e=>{if(e.target===panel){let b=panel.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)panel.close()}};
  function select(i){
+ const stairOrigin=northStepOrigin(chosen,i);
  const [name,symbol,desc,x,y,z,yaw,pitch,r]=guides[i];
  releaseInputs();panel.close();mark(-1);chosen=i;
  current.hidden=false;current.toggleAttribute('data-inscription',i===150||i===151);
@@ -204,10 +211,12 @@ function initGuide(){
  }
  const ar=innerWidth/innerHeight;
  to([i===150?606+8.7*clamp((ar-.54)/.95,0,1):x,innerWidth<=650&&i===150?24.79:innerWidth<=650&&i===151?13.95:y,z,yaw*kRad,pitch*kRad,r],930);
+ if(i===84||i===129)showNorthAscent(i);
+ if(i>=155&&i<=157){northStepTurn(stairOrigin);northStepControls(current,i,select)}
  }
  let links=guides.map(([name,icon,desc],i)=>{
- if([0,7,24,26,28,32,34,37,40,43,45,51,54,59,64,72,76,88,93,100,112,122,126,132,136,150,152].includes(i)){
- let h=document.createElement('h3');h.textContent=({0:'地标与教学区',7:'临港院系',24:'办公楼',26:'沿途近景',28:'教学楼分栋',32:'步行视角',34:'航运科技大楼 · 临街与河畔',37:'教学长翼与楼号',40:'校园建筑近景',43:'五号门与临街方向',45:'北广场与临湖学服楼',51:'灯塔与校友之家',54:'吴淞轮与岸桥实训场',59:'南区与沿途近景',64:'场馆与桥梁',72:'海馨广场 · 西点房与商铺',76:'航海文化与沿途小景',88:'五号门 · 东区运动场与快递柜',93:'五号门 · 共享区与车队',100:'三号门 · 文治大道',112:'校门近景 · 上元路与公交枢纽',122:'山坡与灯塔',126:'沿途近景',132:'走上山坡 · 隔街看台',136:'校门 · 北广与公寓区骑行',150:'建筑题字',152:'公寓街巷'})[i];index.append(h)
+ if([0,7,24,26,28,32,34,37,40,43,45,51,54,59,64,72,76,88,93,100,112,122,126,132,136,150,152,155].includes(i)){
+ let h=document.createElement('h3');h.textContent=({0:'地标与教学区',7:'临港院系',24:'办公楼',26:'沿途近景',28:'教学楼分栋',32:'步行视角',34:'航运科技大楼 · 临街与河畔',37:'教学长翼与楼号',40:'校园建筑近景',43:'五号门与临街方向',45:'北广场与临湖学服楼',51:'灯塔与校友之家',54:'吴淞轮与岸桥实训场',59:'南区与沿途近景',64:'场馆与桥梁',72:'海馨广场 · 西点房与商铺',76:'航海文化与沿途小景',88:'五号门 · 东区运动场与快递柜',93:'五号门 · 共享区与车队',100:'三号门 · 文治大道',112:'校门近景 · 上元路与公交枢纽',122:'山坡与灯塔',126:'沿途近景',132:'走上山坡 · 隔街看台',136:'校门 · 北广与公寓区骑行',150:'建筑题字',152:'公寓街巷',155:'北广场 · 从食堂出发'})[i];index.append(h)
  }
  return button(index,icon,i===6?'物工院门厅':name,name+' · '+desc,()=>select(i))
  });
@@ -236,8 +245,8 @@ function initGuide(){
  const streetPins=ways.map(w=>{button(el('roadlist'),'map',w[0],w[0]+' · '+w[1],()=>flyRoad(w));
  return button(el('tags'),null,w[0],w[1],()=>flyRoad(w),'streetPin')});
  const field=el('findSpot'),waysBox=el('ways'),wayNodes=[...el('roadlist').children];
- const norm=t=>t.trim().toLowerCase().replace(/[1-8]号/g,x=>'零一二三四五六七八'[+x[0]]+'号').replace(/[ ··]+/g,'').replace(/上园路|上苑路/g,'上元路').replace('惠海','汇海').replace('站点','站').replace('中信笃敬','忠信笃敬').replace('海兴','海馨').replace('中远馆','中远图书馆');
- const alias={152:'21号楼22号楼23号楼24号楼25号楼26号楼宿舍楼',153:'弧形门厅值班室',154:'38号楼39号楼40号楼41号楼42号楼43号楼44号楼45号楼46号楼47号楼48号楼49号楼东区球场宿舍',0:'南汇嘴灯塔',1:'航科楼',6:'物工',7:'物工',8:'外语',9:'航海石',34:'航科楼',41:'商船航海石',44:'5号门',49:'北广',72:'中心西点房',93:'5号门海事大学',94:'6号门海洋大学',115:'5号门题字',117:'公交车站公共交通上元路',118:'公共交通枢纽站',119:'公交',88:'东区快递柜24小时自助快递柜24小时快递柜24H自助快递柜24H快递柜自助柜快递柜机',95:'校界五号门校界',96:'易递通上海海事大学快递服务中心校内快递站白顶快递站五号门快递站海大快递站取件大厅白色屋顶快递服务站',136:'五号门骑行5号门到生活区路口',137:'海事6号门上海海事大学六号门',138:'海云楼',139:'海联楼特色餐厅',140:'寄件快递取件',141:'汇海文化广场共享区商业街星巴克Starbucks肯德基KFC校外星巴克共享区星巴克校外商街',145:'北广东廊北广天井',149:'学生公寓宿舍楼',150:'馆名金字中遠圖書館',151:'灯塔蓝字南汇嘴灯塔题字'};
+ const norm=t=>t.trim().toLowerCase().replace(/[1-8]号/g,x=>'零一二三四五六七八'[+x[0]]+'号').replace(/[ ··]+/g,'').replace(/上园路|上苑路/g,'上元路').replace('惠海','汇海').replace('站点','站').replace('中信笃敬','忠信笃敬').replace(/海兴|海星/g,'海馨').replace('联琴','联勤').replace('洗点房','西点房').replace('中远馆','中远图书馆');
+ const alias={152:'21号楼22号楼23号楼24号楼25号楼26号楼宿舍楼',153:'弧形门厅值班室',154:'38号楼39号楼40号楼41号楼42号楼43号楼44号楼45号楼46号楼47号楼48号楼49号楼东区球场宿舍',0:'南汇嘴灯塔',1:'航科楼',6:'物工',7:'物工',8:'外语',9:'航海石',34:'航科楼',41:'商船航海石',44:'5号门',49:'北广',72:'中心西点房北广西点房',75:'海馨广场沿街商铺北广奶茶店北广场奶茶店海大联勤商店海馨联勤商店联勤超市黑色电子屏奶茶店电子屏北广电子屏北广场电子屏',128:'海馨广场店铺室外梯服务中心楼梯',146:'北广眼镜店北广文印店北广场眼镜店',155:'站在台阶上北广场全景北广台阶回望海馨广场全景',156:'一站式服务中心学生社区服务中心联勤商店二楼北广服务中心台阶左侧',157:'台阶右侧沿街商铺',158:'海馨七食堂海馨第七食堂北广七食堂海馨七餐厅七餐厅第七餐厅7食堂七食堂7号食堂招贴栏右边',159:'第三餐厅第四餐厅三食堂四食堂北广场食堂正门食堂入口弧形采光顶北广场食堂入口海馨广场入口',160:'理发店洗衣店海馨眼镜店转角店',84:'海馨食堂海星食堂北广食堂北广场食堂上行电梯自动扶梯北广电梯海馨广场扶梯海馨顶棚扶梯',129:'海馨广场扶梯上行扶梯二层平台',93:'5号门海事大学',94:'6号门海洋大学',115:'5号门题字',117:'公交车站公共交通上元路',118:'公共交通枢纽站',119:'公交',88:'东区快递柜24小时自助快递柜24小时快递柜24H自助快递柜24H快递柜自助柜快递柜机',95:'校界五号门校界',96:'易递通上海海事大学快递服务中心校内快递站白顶快递站五号门快递站海大快递站取件大厅白色屋顶快递服务站',136:'五号门骑行5号门到生活区路口',137:'海事6号门上海海事大学六号门',138:'海云楼',139:'海联楼特色餐厅',140:'寄件快递取件',141:'汇海文化广场共享区商业街星巴克Starbucks肯德基KFC校外星巴克共享区星巴克校外商街',145:'北广东廊北广天井',149:'学生公寓宿舍楼',150:'馆名金字中遠圖書館',151:'灯塔蓝字南汇嘴灯塔题字'};
  const filter=()=>{
   const q=norm(field.value);let count=0;
   for(let [i,btn] of links.entries()){
@@ -254,20 +263,63 @@ function initGuide(){
    wayNodes[i].hidden=!hit;if(hit)n++
   }
   waysBox.hidden=n===0;waysBox.open=!!q&&n>0;
-  el('resultCount').textContent=q?(n+count?n+count+' 处':'未找到'):'';
+  const results=el('matches')
+  const qn=q.replace(/\s+/g,'')
+  const quick=[...el('nav').querySelectorAll('button')]
+  const items=[
+   ...quick.map((b,i)=>[b,b.textContent,i===1?'图书馆':i===0?'全校 复位':'' ,true]),
+   ...links.map((b,i)=>[b,b.textContent,alias[i]||'',!b.hidden]),
+   ...wayNodes.map(b=>[b,b.textContent,'',!b.hidden])
+  ]
+  const eq=t=>norm(t).replace(/\s+/g,'')
+  const score=([b,title,other,hit])=>{
+   const tn=eq(title)
+   if(tn===qn)return 0
+   if(eq(other)===qn||qn==='灯塔'&&b===links[0]||qn==='快递站'&&b===links[96])return 1
+   if(tn.startsWith(qn))return 2
+   if(tn.includes(qn))return 3
+   if(eq(other).includes(qn))return 4
+   return hit&&!quick.includes(b)?5:Infinity
+  }
+  results.replaceChildren()
+  el('nav').hidden=index.hidden=!!qn
+  index.previousElementSibling.hidden=!!qn||n===0
+  results.hidden=!qn
+  if(qn){
+   const ranked=items.map(v=>({v,order:score(v)})).filter(x=>Number.isFinite(x.order)).sort((a,b)=>a.order-b.order)
+   for(const {v:[btn,title]} of ranked){
+    const row=document.createElement('button'),span=document.createElement('span')
+    span.textContent=title
+    row.append(span);row.title=btn.title
+    if(btn.title.includes(' · ')){
+     const small=document.createElement('small')
+     small.textContent=btn.title.startsWith(title+' · ')?btn.title.slice(title.length+3):btn.title.split(' · ').slice(1).join(' · ')
+     row.append(small)
+    }
+    row.onclick=()=>{panel.close();btn.click()}
+    results.append(row)
+   }
+   if(!ranked.length){
+    const message=document.createElement('p')
+    message.textContent='换一个更短的名字试试，比如「灯塔」「五号门」或「图书馆」。'
+    results.append(message)
+   }
+   el('resultCount').textContent=ranked.length?ranked.length+' 处':'未找到'
+  }else el('resultCount').textContent=''
+
   panel.scrollTop=0
  };
  field.addEventListener('input',filter);
  field.addEventListener('keydown',e=>{
   e.stopPropagation();if(e.isComposing)return;
-  if(e.key==='Enter'){e.preventDefault();let direct=norm(field.value);(direct==='中远图书馆'?links[150]:links.find(b=>!b.hidden)||wayNodes.find(b=>!b.hidden))?.click()}
+  if(e.key==='Enter'){e.preventDefault();let direct=norm(field.value);if(direct)el('matches').querySelector('button')?.click()}
   if(e.key==='Escape'&&field.value){e.preventDefault();field.value='';filter()}
  });
  panel.addEventListener('close',()=>{field.value='';filter()});
  const pins=guides.map(([name,ic],i)=>button(el('tags'),ic,[16,17,18].includes(i)?'1C · 理学 / 艺术 / 马院':i===0?'南汇嘴灯塔':name,name,()=>select(i)));
  window.addEventListener('keydown',e=>{
  if(!ready||el('about').open||e.repeat)return;
- if(e.key.toLowerCase()==='g')openGuide();
+ 
  if(!panel.open&&e.key.toLowerCase()==='n')toggleNight();
  if(!panel.open&&e.key.toLowerCase()==='d')toggleBoards()
  });
